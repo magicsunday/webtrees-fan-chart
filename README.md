@@ -116,7 +116,7 @@ $loader->addPsr4(
 To update to the latest version:
 
 - **Manual installation**: From the [latest release](https://github.com/magicsunday/webtrees-fan-chart/releases/latest) **Assets** section, download `webtrees-fan-chart.zip` (not "Source code (zip)"), **delete the old `modules_v4/webtrees-fan-chart` folder first**, and extract the new one. Extracting on top of an existing folder leaves stale files behind that can clash with the new release (a common cause of `Interface … not found` errors after an update).
-- **Composer**: Run `composer update magicsunday/webtrees-fan-chart --update-no-dev`.
+- **Composer**: Run `composer update magicsunday/webtrees-fan-chart --with-dependencies --no-dev`.
 - **Git**: Run `git pull` inside the `modules_v4/webtrees-fan-chart` directory, then re-apply your source step (see [Using Git](#using-git)).
 
 
