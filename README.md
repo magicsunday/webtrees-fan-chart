@@ -53,7 +53,7 @@ You should now see a `modules_v4/webtrees-fan-chart` directory containing the mo
 Run the following command from the root of your webtrees installation:
 
 ```shell
-composer require magicsunday/webtrees-fan-chart --update-no-dev
+composer require magicsunday/webtrees-fan-chart --with-dependencies --update-no-dev
 ```
 
 The module will automatically install into the `modules_v4` directory.
@@ -65,7 +65,7 @@ composer remove magicsunday/webtrees-fan-chart --update-no-dev
 
 If you are using the development version of webtrees (`main` branch):
 ```shell
-composer require magicsunday/webtrees-fan-chart:dev-main --update-no-dev
+composer require magicsunday/webtrees-fan-chart:dev-main --with-dependencies --update-no-dev
 ```
 
 ### Using Git
@@ -108,7 +108,7 @@ $loader->addPsr4(
 > Both ways are overwritten by every module update, so you must redo them after
 > each upgrade. For a maintenance-free install **without** Composer, use the
 > [asset zip](#manual-installation) (it bundles all dependencies). Inside a
-> **Composer-managed** webtrees, prefer `composer require magicsunday/webtrees-fan-chart:dev-main`
+> **Composer-managed** webtrees, prefer `composer require magicsunday/webtrees-fan-chart:dev-main --with-dependencies`
 > — see [Using Composer](#using-composer).
 
 
