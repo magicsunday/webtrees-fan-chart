@@ -107,7 +107,7 @@
             "@ci:cgl --dry-run"
         ],
         "ci:test:php:lint": [
-            "phplint --configuration .phplint.yml"
+            "phplint lint --configuration=.phplint.yml"
         ],
         "ci:test:php:phpstan": [
             "phpstan analyze --configuration phpstan.neon --memory-limit=-1"
