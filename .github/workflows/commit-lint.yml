@@ -10,6 +10,13 @@ name: Commit lint
 # Cancelling in progress removes that race, and is safe because this gate mutates
 # nothing — only the newest title is meant to be judged.
 #
+# A pull request that Renovate opened gets the run id appended to its group, so
+# its runs never share one and none is cancelled by another. The title of such
+# a pull request is generated, so the race above is accepted for it, also when
+# a person edits that title. The author of the pull request decides, not the
+# actor, so a person who edits a Renovate pull request does not change the
+# group.
+#
 # The calling job deliberately declares no `permissions:` block of its own: a
 # job-level block would replace the top-level one rather than merge with it, so
 # leaving it off is what makes the top-level grant below the one in effect.
@@ -22,7 +29,7 @@ permissions:
     pull-requests: read
 
 concurrency:
-    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{ github.event.pull_request.user.login == 'renovate[bot]' && format('-{0}', github.run_id) || '' }}
     cancel-in-progress: true
 
 jobs:
