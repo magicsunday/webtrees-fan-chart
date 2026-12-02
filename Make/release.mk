@@ -476,6 +476,7 @@ release-publish:
 	@git push --no-follow-tags origin main || { \
 		echo "Error: the push of main was refused, so the tag $(VERSION) stays local."; \
 		echo "Land exactly this release commit on main, which a fast-forward does and a squash merge does not, and run release-publish again."; \
+		echo "If main moved beyond the release commit in the meantime, check out main with 'git checkout main', run 'git fetch origin', move main forward with 'git merge --ff-only origin/main' and check out the release tag again with 'git checkout $(VERSION)', because release-publish needs HEAD on the tagged commit. Then run release-publish again."; \
 		exit 1; }
 	# Name the release tag explicitly and switch off implicit tag following. --tags
 	# and push.followTags would also publish other local tags.
@@ -536,6 +537,10 @@ release-publish:
 ## 2. Bump fails AFTER release-publish has succeeded (release is live, only
 ##    the post-release dev bump is missing — same recovery as case 1, the
 ##    release itself is unaffected and stays valid).
+##
+## 3. The push of the bump commit is refused (the commit was made, the push was
+##    not): the bump commit stays local and the release is unaffected. Land the
+##    bump commit on main, for example through a pull request.
 release-bump:
 	@if ! echo "$(VERSION)" | grep -qE '$(RELEASE_VERSION_PATTERN)'; then \
 		echo "$(RELEASE_VERSION_ERROR)"; \
