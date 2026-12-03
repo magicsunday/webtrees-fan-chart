@@ -543,8 +543,8 @@ final class ReleasePublishTest extends TestCase
      * The message after a refused push of the branch names the way on when the remote branch moved beyond the release
      * commit in the meantime, and those steps lead to a publish that succeeds. The local branch is checked out and moved
      * forward, the unchanged release tag is checked out again, and the second run pushes the tag of the release commit,
-     * creates the release with the archive and removes the archive. The run may start on the branch or on the release
-     * tag, because the target accepts both.
+     * creates the release for that tag with the archive, which is still there at the time of the creation, and removes
+     * the archive. The run may start on the branch or on the release tag, because the target accepts both.
      *
      * @param string $startingPoint The ref that is checked out when the first run starts
      */
@@ -579,7 +579,9 @@ final class ReleasePublishTest extends TestCase
         self::assertSame(0, $status, $output);
         self::assertSame(['refs/heads/main', 'refs/tags/9.9.9'], $this->remoteRefs());
         self::assertSame(['release view', 'release create'], $this->releaseCalls());
+        $this->assertLookupAskedForTheDraftStateOfTheTag();
         $this->assertReleaseCreatedForTheTagWithTheArchive();
+        $this->assertArchiveExistedWhenTheReleaseWasCreated();
         self::assertFileDoesNotExist($this->workDir . '/module/' . $this->moduleName . '.zip');
     }
 
@@ -1129,6 +1131,10 @@ final class ReleasePublishTest extends TestCase
             . "echo \"\$*\" >> \"$this->workDir/gh-calls\"\n"
             . "if [ \"\$1 \$2\" = 'release view' ]; then " . $lookup . "; fi\n"
             . "if [ \"\$1 \$2\" = 'release delete' ]; then exit " . $deleteStatus . "; fi\n"
+            . "if [ \"\$1 \$2\" = 'release create' ]; then\n"
+            . "  for last in \"\$@\"; do :; done\n"
+            . "  if [ -f \"\$last\" ]; then echo present; else echo missing; fi >> \"$this->workDir/archive-at-creation\"\n"
+            . "fi\n"
             . "if [ \"\$1\" = release ]; then exit 0; fi\n"
             . "echo stub\n"
         );
@@ -1152,6 +1158,17 @@ final class ReleasePublishTest extends TestCase
             '/^release create 9\.9\.9 --title 9\.9\.9 --notes-file .+ --target main ' . preg_quote($this->moduleName . '.zip', '/') . '$/m',
             $this->ghCalls()
         );
+    }
+
+    /**
+     * The archive that the creation names was still there when the stub was called, so that an upload could use it.
+     * The stub records that state at the time of the call, because the absence check after the run cannot tell it.
+     */
+    private function assertArchiveExistedWhenTheReleaseWasCreated(): void
+    {
+        $record = file_get_contents($this->workDir . '/archive-at-creation');
+
+        self::assertSame("present\n", $record);
     }
 
     /**
