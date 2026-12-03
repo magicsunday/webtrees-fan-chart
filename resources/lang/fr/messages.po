@@ -41,7 +41,7 @@ msgstr "Automatique (d'après la configuration de l'arbre)"
 
 #: resources/views/modules/fan-chart/page.phtml:114
 msgid "Center chart on this person"
-msgstr ""
+msgstr "Centrer le graphique sur cette personne"
 
 #: resources/views/modules/components/buttonbar/help-button.phtml:28
 msgid "Click and drag"
@@ -53,7 +53,7 @@ msgstr "Cliquer sur une personne"
 
 #: resources/views/modules/components/buttonbar/help-button.phtml:25
 msgid "Click or Enter on a person"
-msgstr ""
+msgstr "Cliquez sur une personne ou appuyez sur la touche Entrée"
 
 #: resources/views/modules/fan-chart/form/colors.phtml:24
 msgid "Colors"
@@ -96,7 +96,7 @@ msgstr ""
 
 #: resources/views/modules/components/buttonbar/help-button.phtml:26
 msgid "Details panel"
-msgstr ""
+msgstr "Panneau « Détails »"
 
 #: resources/views/modules/fan-chart/form/display.phtml:24
 msgid "Display"
@@ -157,7 +157,7 @@ msgstr "Nom complet du lieu"
 #: resources/views/modules/fan-chart/config.phtml:53
 msgctxt "webtrees-fan-chart"
 msgid "General"
-msgstr ""
+msgstr "Général"
 
 #: resources/views/modules/fan-chart/form/generations.phtml:23
 msgid "Generations"
@@ -185,6 +185,10 @@ msgid ""
 "lowest levels, or the place combined with its country as a name or country "
 "code. Users toggle place visibility on/off in the chart form."
 msgstr ""
+"Quelle partie de chaque lieu est affichée dans les arcs du graphique : le "
+"nom complet, uniquement les niveaux les plus bas, ou le lieu associé à son "
+"pays sous forme de nom ou de code pays. Les utilisateurs peuvent activer ou "
+"désactiver l'affichage des lieux dans le formulaire du graphique."
 
 #: resources/views/modules/fan-chart/form/display.phtml:61
 msgid ""
@@ -231,7 +235,7 @@ msgstr ""
 
 #: resources/views/modules/components/buttonbar/help-button.phtml:24
 msgid "Move between the persons"
-msgstr ""
+msgstr "Passer d’une personne à l’autre"
 
 #: resources/views/modules/components/buttonbar/help-button.phtml:28
 msgid "Move the chart"
@@ -247,7 +251,7 @@ msgstr "Abréviation du nom lorsque l'espace est limité"
 
 #: resources/views/modules/fan-chart/page.phtml:112
 msgid "No details are available for this person."
-msgstr ""
+msgstr "Aucun détail n’est disponible concernant cette personne."
 
 #: resources/views/modules/fan-chart/form/inner-levels.phtml:23
 msgid "Number of inner levels"
@@ -255,11 +259,11 @@ msgstr "Nombre de niveaux internes"
 
 #: resources/views/modules/fan-chart/page.phtml:113
 msgid "Open individual page"
-msgstr ""
+msgstr "Ouvrir la page de l'individu(e)"
 
 #: resources/views/modules/components/buttonbar/help-button.phtml:26
 msgid "Open the individual page or center the chart on the person"
-msgstr ""
+msgstr "Ouvrez la page individuelle ou centrez le graphique sur la personne."
 
 #: resources/views/modules/fan-chart/form/display.phtml:73
 msgid ""
@@ -276,15 +280,15 @@ msgstr "Paternel"
 
 #: src/Configuration.php:591
 msgid "Place and country"
-msgstr ""
+msgstr "Lieu et pays"
 
 #: src/Configuration.php:592
 msgid "Place and country code (2 letters)"
-msgstr ""
+msgstr "Lieu et code pays (2 lettres)"
 
 #: src/Configuration.php:593
 msgid "Place and country code (3 letters)"
-msgstr ""
+msgstr "Lieu et code pays (3 lettres)"
 
 #: resources/views/modules/fan-chart/config.phtml:93
 msgid "Place detail"
@@ -305,6 +309,7 @@ msgstr "Clic droit"
 #: resources/views/modules/fan-chart/page.phtml:111
 msgid "Select a person in the chart to see the details here."
 msgstr ""
+"Sélectionnez une personne dans le graphique pour en voir les détails ici."
 
 #: resources/views/modules/fan-chart/form/display.phtml:67
 msgid "Show descendants"
@@ -316,7 +321,7 @@ msgstr "Afficher les détails d'une personne"
 
 #: resources/views/modules/fan-chart/form/details.phtml:54
 msgid "Show details panel"
-msgstr ""
+msgstr "Afficher le panneau des détails"
 
 #: resources/views/modules/fan-chart/form/colors.phtml:29
 msgid "Show family colors"
@@ -374,6 +379,7 @@ msgstr "Afficher les lieux"
 #: resources/views/modules/components/buttonbar/help-button.phtml:25
 msgid "Show the details of the person in the panel"
 msgstr ""
+"Afficher les informations détaillées concernant la personne dans le volet"
 
 #: resources/views/modules/fan-chart/form/details.phtml:60
 msgid ""
@@ -381,6 +387,10 @@ msgid ""
 "instead of the tooltip on the mouse pointer. The panel can be used with the "
 "keyboard as well."
 msgstr ""
+"Affiche les informations relatives à une personne dans un panneau latéral "
+"lorsque vous sélectionnez cette personne, au lieu de l'info-bulle qui "
+"apparaît au passage du curseur de la souris. Ce panneau peut également être "
+"utilisé à l'aide du clavier."
 
 #: resources/views/modules/fan-chart/form/inner-levels.phtml:27
 msgid ""
@@ -398,15 +408,15 @@ msgstr "Basculer entre le plein écran et la vue normale"
 
 #: resources/views/modules/components/buttonbar/help-button.phtml:24
 msgid "Tab key"
-msgstr ""
+msgstr "Touche «Tab»"
 
 #: src/Module.php:282
 msgid "The chart could not be updated. Please try again."
-msgstr ""
+msgstr "Le graphique n'a pas pu être mis à jour. Veuillez réessayer."
 
 #: resources/views/modules/fan-chart/form/display.phtml:60
 msgid "The display option only affects the arcs, not the tooltip."
-msgstr ""
+msgstr "L'option d'affichage ne concerne que les arcs, et non l'info-bulle."
 
 #: src/Module/ConfigTrait.php:151
 #, php-format
@@ -440,4 +450,4 @@ msgstr ""
 #: resources/views/modules/fan-chart/page.phtml:69
 msgctxt "webtrees-fan-chart"
 msgid "view"
-msgstr ""
+msgstr "afficher"
