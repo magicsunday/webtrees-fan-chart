@@ -509,7 +509,7 @@ final class ReleasePublishTest extends TestCase
     public function keepsTheTagLocalWhenThePushOfTheBranchIsRefused(): void
     {
         $this->createRepositoryWithRemote();
-        $this->installRemoteThatRefusesTheBranch();
+        $this->installRemoteThatRefuses('refs/heads/main');
         $this->installReleaseStateStub('');
 
         [$status, $output] = $this->publish();
@@ -520,20 +520,87 @@ final class ReleasePublishTest extends TestCase
     }
 
     /**
-     * A refused push of the bumped branch stops the target with a message and leaves the bump commit local.
+     * A refused push of the tag, after the branch was accepted, fails the target before a release is created. The
+     * branch stays on the remote without the release tag, the tag stays local and the archive is kept for the rerun.
+     */
+    #[Test]
+    public function keepsTheArchiveWhenThePushOfTheTagIsRefused(): void
+    {
+        $this->createRepositoryWithRemote();
+        $this->installRemoteThatRefuses('refs/tags/9.9.9');
+        $this->installReleaseStateStub('');
+
+        [$status, $output] = $this->publish();
+
+        self::assertNotSame(0, $status, $output);
+        self::assertStringNotContainsString('RELEASE_PUBLISHED', $output);
+        self::assertSame(['refs/heads/main'], $this->remoteRefs());
+        self::assertFileDoesNotExist($this->workDir . '/gh-calls');
+        self::assertFileExists($this->workDir . '/module/' . $this->moduleName . '.zip');
+    }
+
+    /**
+     * The message after a refused push of the branch names the way on when the remote branch moved beyond the release
+     * commit in the meantime, and those steps lead to a publish that succeeds. The local branch is checked out and moved
+     * forward, the unchanged release tag is checked out again, and the second run pushes the tag of the release
+     * commit. The run may start on the branch or on the release tag, because the target accepts both.
+     *
+     * @param string $startingPoint The ref that is checked out when the first run starts
+     */
+    #[Test]
+    #[DataProvider('startingPointsOfTheRecovery')]
+    public function namesTheStepsThatLeadToAPublishWhenTheRemoteBranchMovedOn(string $startingPoint): void
+    {
+        $this->createRepositoryWithRemote();
+        $this->installReleaseStateStub('');
+
+        $module = $this->workDir . '/module';
+
+        $this->git(['push', '--quiet', '--no-follow-tags', 'origin', 'main'], $module);
+        $this->moveTheRemoteBranchBeyondTheReleaseCommit();
+        $this->git(['-c', 'advice.detachedHead=false', 'checkout', '--quiet', $startingPoint], $module);
+
+        [$status, $output] = $this->publish();
+
+        self::assertNotSame(0, $status, $output);
+        self::assertStringContainsString('git checkout main', $output);
+        self::assertStringContainsString('git merge --ff-only origin/main', $output);
+        self::assertStringContainsString('git checkout 9.9.9', $output);
+        self::assertSame(['refs/heads/main'], $this->remoteRefs());
+
+        $this->git(['checkout', '--quiet', 'main'], $module);
+        $this->git(['fetch', '--quiet', 'origin'], $module);
+        $this->git(['merge', '--quiet', '--ff-only', 'origin/main'], $module);
+        $this->git(['-c', 'advice.detachedHead=false', 'checkout', '--quiet', '9.9.9'], $module);
+
+        [$status, $output] = $this->publish();
+
+        self::assertSame(0, $status, $output);
+        self::assertSame(['refs/heads/main', 'refs/tags/9.9.9'], $this->remoteRefs());
+    }
+
+    /**
+     * A refused push of the bumped branch stops the target with a message and leaves the bump commit local. The new
+     * commit sits on the commit that the run started from, and the remote holds nothing.
      */
     #[Test]
     public function stopsWithAMessageWhenThePushOfTheBumpIsRefused(): void
     {
         $this->createRepositoryWithRemote();
-        $this->installRemoteThatRefusesTheBranch();
+        $this->installRemoteThatRefuses('refs/heads/main');
         $this->installStub('npm', "#!/bin/sh\nexit 0\n");
+
+        $module = $this->workDir . '/module';
+        $before = $this->git(['rev-parse', 'HEAD'], $module);
 
         [$status, $output] = $this->runTarget('release-bump');
 
         self::assertNotSame(0, $status);
         self::assertStringContainsString('the bump commit stays local', $output);
         self::assertSame([], $this->remoteRefs());
+        self::assertNotSame($before, $this->git(['rev-parse', 'HEAD'], $module));
+        self::assertSame($before, $this->git(['rev-parse', 'HEAD~1'], $module));
+        self::assertStringStartsWith('Bump version to', $this->git(['log', '-1', '--format=%s'], $module));
     }
 
     /**
@@ -768,6 +835,20 @@ final class ReleasePublishTest extends TestCase
     }
 
     /**
+     * Provides the refs that the first run of the publish target may start on. The branch is the usual start, and the
+     * release tag is the one that the message of the target about a mismatched HEAD leads to.
+     *
+     * @return array<string, array{string}> The ref by description
+     */
+    public static function startingPointsOfTheRecovery(): array
+    {
+        return [
+            'the branch'      => ['main'],
+            'the release tag' => ['9.9.9'],
+        ];
+    }
+
+    /**
      * Provides the targets that refuse a node_modules tree with files of another owner.
      *
      * @return array<string, array{string}> The target name by target name
@@ -868,20 +949,41 @@ final class ReleasePublishTest extends TestCase
     }
 
     /**
-     * Makes the bare remote refuse every update of main, the way a ruleset that waits for scan results does. The check
-     * runs per ref, so the update of a tag in the same push would pass. A hook that sees the whole push would refuse the
-     * tag as well and could not tell a combined push of branch and tag from two separate pushes.
+     * Makes the bare remote refuse every update of the given ref, the way a ruleset that waits for scan results does
+     * for the branch. The check runs per ref, so the update of the other ref in the same push would pass. A hook that
+     * sees the whole push would refuse both and could not tell a combined push of branch and tag from two separate
+     * pushes.
+     *
+     * @param string $ref The full name of the ref to refuse, for example refs/heads/main
      */
-    private function installRemoteThatRefusesTheBranch(): void
+    private function installRemoteThatRefuses(string $ref): void
     {
         $hook = $this->workDir . '/remote.git/hooks/update';
 
-        file_put_contents(
-            $hook,
-            "#!/bin/sh\nif [ \"\$1\" = refs/heads/main ]; then\n    echo 'refused by test' >&2\n    exit 1\nfi\nexit 0\n"
+        self::assertNotFalse(
+            file_put_contents(
+                $hook,
+                "#!/bin/sh\nif [ \"\$1\" = " . $ref . " ]; then\n    echo 'refused by test' >&2\n    exit 1\nfi\nexit 0\n"
+            )
         );
 
-        chmod($hook, 0o755);
+        self::assertTrue(chmod($hook, 0o755));
+    }
+
+    /**
+     * Adds a commit to the branch of the bare remote through a second clone, the way a merge by someone else does after
+     * the release commit reached the branch.
+     */
+    private function moveTheRemoteBranchBeyondTheReleaseCommit(): void
+    {
+        $clone = $this->workDir . '/other';
+
+        $this->git(['clone', '--quiet', '--branch', 'main', $this->workDir . '/remote.git', $clone], $this->workDir);
+        $this->git(['config', 'user.name', 'Other Author'], $clone);
+        $this->git(['config', 'user.email', 'other@example.invalid'], $clone);
+        $this->git(['config', 'commit.gpgSign', 'false'], $clone);
+        $this->git(['commit', '--quiet', '--allow-empty', '-m', 'Later commit'], $clone);
+        $this->git(['push', '--quiet', 'origin', 'main'], $clone);
     }
 
     /**
