@@ -542,8 +542,9 @@ final class ReleasePublishTest extends TestCase
     /**
      * The message after a refused push of the branch names the way on when the remote branch moved beyond the release
      * commit in the meantime, and those steps lead to a publish that succeeds. The local branch is checked out and moved
-     * forward, the unchanged release tag is checked out again, and the second run pushes the tag of the release
-     * commit. The run may start on the branch or on the release tag, because the target accepts both.
+     * forward, the unchanged release tag is checked out again, and the second run pushes the tag of the release commit,
+     * creates the release with the archive and removes the archive. The run may start on the branch or on the release
+     * tag, because the target accepts both.
      *
      * @param string $startingPoint The ref that is checked out when the first run starts
      */
@@ -577,6 +578,9 @@ final class ReleasePublishTest extends TestCase
 
         self::assertSame(0, $status, $output);
         self::assertSame(['refs/heads/main', 'refs/tags/9.9.9'], $this->remoteRefs());
+        self::assertSame(['release view', 'release create'], $this->releaseCalls());
+        $this->assertReleaseCreatedForTheTagWithTheArchive();
+        self::assertFileDoesNotExist($this->workDir . '/module/' . $this->moduleName . '.zip');
     }
 
     /**
