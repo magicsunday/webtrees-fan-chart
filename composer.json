@@ -136,15 +136,19 @@
             "node_modules/.bin/jscpd --config .jscpd.json --skip-comments --no-tips --fail-on-empty"
         ],
         "ci:test:php:unit": [
+            "Composer\\Config::disableProcessTimeout",
             "phpunit --configuration phpunit.xml --display-all-issues"
         ],
         "ci:test:php:unit:coverage": [
+            "Composer\\Config::disableProcessTimeout",
             "XDEBUG_MODE=coverage phpunit --configuration phpunit.xml --display-all-issues --coverage-html .build/coverage/"
         ],
         "ci:test:php:infection": [
+            "Composer\\Config::disableProcessTimeout",
             "XDEBUG_MODE=coverage infection --threads=max --no-progress --no-interaction"
         ],
         "ci:test:php:infection:changed": [
+            "Composer\\Config::disableProcessTimeout",
             "XDEBUG_MODE=coverage GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0=false infection --threads=max --no-progress --no-interaction --git-diff-lines --min-covered-msi=80 --ignore-msi-with-no-mutations"
         ],
         "ci:test:js:lint": [
