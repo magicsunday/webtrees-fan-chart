@@ -1,6 +1,6 @@
 services:
     node:
-        image: ghcr.io/magicsunday/webtrees-docker-module-base:node24@sha256:24b7cf27bd42da2edb1f2b9e8fd4dbddbb673fe6cbc135b19dee23cbaef35c6d
+        image: ghcr.io/magicsunday/webtrees-docker-module-base:node24@sha256:5c9364d626c016de6a0d9a8cd6331f918b1477e8bfc7412c9c530e3fdd57199d
         working_dir: /app
         volumes:
             - ./:/app
