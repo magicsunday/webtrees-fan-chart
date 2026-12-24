@@ -42,6 +42,9 @@ const createMarriageSelection = (classes = {}) => {
     const appendedGroups = [];
 
     const createAppendable = (trackInto) => {
+        // Like d3, text() reads the current text without an argument and sets it with one.
+        let content = "";
+
         const el = {
             attr: jest.fn((name, value) => {
                 if (name === "class" && value) {
@@ -60,7 +63,15 @@ const createMarriageSelection = (classes = {}) => {
 
                 return child;
             }),
-            text: jest.fn().mockReturnThis(),
+            text: jest.fn((value) => {
+                if (value === undefined) {
+                    return content;
+                }
+
+                content = String(value);
+
+                return el;
+            }),
             node: jest.fn(() => ({
                 getComputedTextLength: () => 0,
                 closest: () => ({ id: "marriage-0" }),
