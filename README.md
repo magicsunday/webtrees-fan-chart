@@ -26,7 +26,7 @@ dates, places, and images.
 
 
 ## Installation
-Requires **webtrees 2.2** and **PHP 8.3** or a later PHP 8 release.
+Requires **webtrees 2.2.7** or a later 2.2 release and **PHP 8.3** or a later PHP 8 release.
 
 ### Manual installation
 
