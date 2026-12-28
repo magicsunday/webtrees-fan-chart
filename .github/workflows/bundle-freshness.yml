@@ -15,6 +15,6 @@ jobs:
             # Upper limit for the called workflow, whose push job commits the rebuilt bundle.
             contents: write
         with:
-            node-image: ghcr.io/magicsunday/webtrees-docker-module-base:node24@sha256:5c9364d626c016de6a0d9a8cd6331f918b1477e8bfc7412c9c530e3fdd57199d
+            node-image: ghcr.io/magicsunday/webtrees-docker-module-base:node24@sha256:5d6ea20fe51095ddea06a9028b132829c6692f0cbc1c85304143c1daf183b4aa
         secrets:
             push_token: ${{ secrets.BUNDLE_PUSH_TOKEN }}
