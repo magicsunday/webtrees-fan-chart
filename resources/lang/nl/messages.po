@@ -5,7 +5,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/magicsunday/webtrees-fan-chart/"
 "issues\n"
 "POT-Creation-Date: 1970-01-01 00:00+0000\n"
-"PO-Revision-Date: 2026-11-13 07:47+0100\n"
+"PO-Revision-Date: 2026-12-31 11:35+0100\n"
 "Last-Translator: TheDutchJewel <thedutchjewel@gmail.com>\n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -309,7 +309,7 @@ msgstr "Selecteer een persoon in de grafiek om hier de gegevens te bekijken."
 
 #: resources/views/modules/fan-chart/form/display.phtml:67
 msgid "Show descendants"
-msgstr "Nakomelingen tonen"
+msgstr "Toon nakomelingen"
 
 #: resources/views/modules/components/buttonbar/help-button.phtml:22
 msgid "Show details of a person"
@@ -331,7 +331,7 @@ msgid ""
 msgstr ""
 "Toon volledige datums (geboorte, huwelijk, overlijden) voor vroege "
 "generaties. Latere generaties tonen alleen het jaar. Huwelijksdatums worden "
-"verborgen vanaf generatie 9. Afstammelingen met smalle bogen gebruiken "
+"verborgen vanaf generatie 9. Nakomelingen met smalle bogen gebruiken "
 "automatisch een compact alleen-jaar-formaat."
 
 #: src/Configuration.php:331
@@ -392,8 +392,8 @@ msgid ""
 "on available space."
 msgstr ""
 "Geeft het aantal niveaus aan waarin de tekst langs een boog wordt "
-"geschreven. Nakomelingsenbogen schakelen automatisch tussen boogtekst en "
-"geroteerde tekst op basis van de beschikbare ruimte."
+"geschreven. Bogen voor nakomelingen schakelen automatisch tussen boogtekst "
+"en geroteerde tekst op basis van de beschikbare ruimte."
 
 #: resources/views/modules/components/buttonbar/fullscreen-button.phtml:18
 msgid "Switch between full screen mode and normal view"
