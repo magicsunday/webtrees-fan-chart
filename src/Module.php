@@ -11,12 +11,11 @@ declare(strict_types=1);
 
 namespace MagicSunday\Webtrees\FanChart;
 
-use Aura\Router\Exception\ImmutableProperty;
-use Aura\Router\Exception\RouteAlreadyExists;
-use Fig\Http\Message\RequestMethodInterface;
 use Fisharebest\Webtrees\Auth;
-use Fisharebest\Webtrees\Http\Exceptions\HttpAccessDeniedException;
+use Fisharebest\Webtrees\Enums\HttpRequestMethod;
+use Fisharebest\Webtrees\Enums\TextDirection;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -37,6 +36,7 @@ use MagicSunday\Webtrees\ModuleBase\View\SharedViews;
 use Override;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 
 /**
  * Entry point for the webtrees fan chart module. Registers the chart route,
@@ -48,13 +48,14 @@ use Psr\Http\Message\ServerRequestInterface;
  * @license https://opensource.org/licenses/GPL-3.0 GNU General Public License v3.0
  * @link    https://github.com/magicsunday/webtrees-fan-chart/
  */
-final class Module extends FanChartModule implements ModuleAssetUrlInterface, ModuleCustomInterface, ModuleConfigInterface
+final class Module extends FanChartModule implements RequestHandlerInterface, ModuleAssetUrlInterface, ModuleCustomInterface, ModuleConfigInterface
 {
     use ModuleCustomTrait;
     use ChartTrait;
     use ConfigTrait;
 
-    private const string ROUTE_DEFAULT = 'webtrees-fan-chart';
+    // webtrees 2.3 names a route after its controller class.
+    private const string ROUTE_DEFAULT = self::class;
 
     private const string ROUTE_DEFAULT_URL = '/tree/{tree}/webtrees-fan-chart/{xref}';
 
@@ -110,16 +111,15 @@ final class Module extends FanChartModule implements ModuleAssetUrlInterface, Mo
      * Registers the chart route, allows POST on it, and registers the Blade
      * namespace, the custom chart view override and the shared views of module-base.
      *
-     * @throws ImmutableProperty
-     * @throws RouteAlreadyExists
      */
     #[Override]
     public function boot(): void
     {
+        // The route's controller is this module, which webtrees takes from its container.
+        Registry::container()->set(self::class, $this);
         Registry::routeFactory()
             ->routeMap()
-            ->get(self::ROUTE_DEFAULT, self::ROUTE_DEFAULT_URL, $this)
-            ->allows(RequestMethodInterface::METHOD_POST);
+            ->add(self::ROUTE_DEFAULT_URL, self::class);
 
         View::registerNamespace($this->name(), $this->resourcesFolder() . 'views/');
         SharedViews::register();
@@ -181,7 +181,7 @@ final class Module extends FanChartModule implements ModuleAssetUrlInterface, Mo
 
         // Convert POST requests into GET requests for pretty URLs.
         // This also updates the name above the form, which won't get updated if only a POST request is used
-        if ($request->getMethod() === RequestMethodInterface::METHOD_POST) {
+        if ($request->getMethod() === HttpRequestMethod::POST->value) {
             return redirect(
                 route(
                     self::ROUTE_DEFAULT,
@@ -260,7 +260,7 @@ final class Module extends FanChartModule implements ModuleAssetUrlInterface, Mo
     private function getChartParameters(Individual $individual): array
     {
         return [
-            'rtl'                    => I18N::direction() === 'rtl',
+            'rtl'                    => I18N::textDirection() === TextDirection::RTL,
             'showTooltipSilhouettes' => $this->showTooltipSilhouettes($individual),
             'nameAbbreviation'       => $this->configuration->getNameAbbreviation()
                 ->resolve($individual->tree()->getPreference('SURNAME_TRADITION'))
@@ -337,7 +337,7 @@ final class Module extends FanChartModule implements ModuleAssetUrlInterface, Mo
      * @return ResponseInterface
      *
      * @throws HttpBadRequestException
-     * @throws HttpAccessDeniedException
+     * @throws HttpForbiddenException
      * @throws HttpNotFoundException
      */
     public function getUpdateAction(ServerRequestInterface $request): ResponseInterface
