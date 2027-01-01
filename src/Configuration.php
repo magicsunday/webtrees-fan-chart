@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace MagicSunday\Webtrees\FanChart;
 
-use Fig\Http\Message\RequestMethodInterface;
+use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\AbstractModule;
 use Fisharebest\Webtrees\Tree;
@@ -263,7 +263,7 @@ final class Configuration
      */
     private function validator(): Validator
     {
-        return $this->request->getMethod() === RequestMethodInterface::METHOD_POST
+        return $this->request->getMethod() === HttpRequestMethod::POST->value
             ? Validator::parsedBody($this->request)
             : Validator::queryParams($this->request);
     }

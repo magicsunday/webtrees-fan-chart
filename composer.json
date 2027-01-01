@@ -48,9 +48,12 @@
         "php": ">=8.3 <9",
         "ext-dom": "*",
         "ext-json": "*",
-        "fisharebest/webtrees": "~2.2.7",
-        "magicsunday/webtrees-module-base": "^3.13.1",
+        "fisharebest/webtrees": "~2.3.0-alpha.1",
+        "magicsunday/webtrees-module-base": "^4.0",
         "magicsunday/webtrees-module-installer-plugin": "^2.0"
+    },
+    "conflict": {
+        "fisharebest/webtrees": "<2.3.0-alpha.1"
     },
     "require-dev": {
         "infection/infection": "^0.35.8",

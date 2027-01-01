@@ -17,6 +17,7 @@ use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Factories\FamilyFactory;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
@@ -35,6 +36,7 @@ use MagicSunday\Webtrees\ModuleBase\Processor\FactResolver;
 use MagicSunday\Webtrees\ModuleBase\Processor\ImageProcessor;
 use MagicSunday\Webtrees\ModuleBase\Processor\NameProcessor;
 use MagicSunday\Webtrees\ModuleBase\Processor\PlaceProcessor;
+use MagicSunday\Webtrees\ModuleBase\Support\CalendarDateFormatter;
 use MagicSunday\Webtrees\ModuleBase\Support\CompactDateFormat;
 use MagicSunday\Webtrees\ModuleBase\Support\Locale\IsoCountryMap;
 use MagicSunday\Webtrees\ModuleBase\Support\MediaPreloader;
@@ -43,6 +45,7 @@ use MagicSunday\Webtrees\ModuleBase\Support\TextDirection;
 
 use function array_chunk;
 use function array_flip;
+use function array_map;
 use function array_unique;
 use function array_values;
 use function html_entity_decode;
@@ -181,8 +184,10 @@ final class DataFacade
         $families = [];
 
         foreach (array_chunk($familyXrefs, MediaPreloader::CHUNK_SIZE) as $chunk) {
-            $rows = DB::table('families')
-                ->where('f_file', '=', $tree->id())
+            $rows = DB::query()
+                ->select()
+                ->from('families')
+                ->whereEqual('f_file', $tree->id())
                 ->whereIn('f_id', $chunk)
                 ->get();
 
@@ -233,11 +238,15 @@ final class DataFacade
         $parents = [];
 
         foreach (array_chunk(array_values(array_unique($memberXrefs)), MediaPreloader::CHUNK_SIZE) as $chunk) {
-            $rows = DB::table('individuals')
-                ->where('i_file', '=', $tree->id())
-                ->whereIn('i_id', $chunk)
-                ->get()
-                ->map(Registry::individualFactory()->mapper($tree));
+            $rows = array_map(
+                Registry::individualFactory()->mapper($tree),
+                DB::query()
+                    ->select()
+                    ->from('individuals')
+                    ->whereEqual('i_file', $tree->id())
+                    ->whereIn('i_id', $chunk)
+                    ->get(),
+            );
 
             foreach ($rows as $member) {
                 if (isset($parentLookup[$member->xref()])) {
@@ -472,7 +481,7 @@ final class DataFacade
             ->setIsAltRtl(TextDirection::isRtl($alternativeName))
             ->setThumbnail($imageProcessor->getHighlightImageUrl(100, 100))
             ->setSilhouette($imageProcessor->getSilhouetteUrl())
-            ->setSex($individual->sex())
+            ->setSex($individual->sex()->value)
             ->setBirth($dateProcessor->getFormattedBirthDate())
             ->setDeath($dateProcessor->getFormattedDeathDate())
             ->setMarriageDate($dateProcessor->getFormattedMarriageDate())
@@ -535,7 +544,7 @@ final class DataFacade
         // toggles like showNicknames silently flip off as soon as the user
         // navigates to another box.
         return route(
-            'module',
+            ModuleAction::class,
             [
                 'module' => $this->module->name(),
                 'action' => 'update',
@@ -677,7 +686,7 @@ final class DataFacade
             return (string) $earliestDate->year();
         }
 
-        return html_entity_decode(strip_tags($earliestDate->format('%Y')), ENT_QUOTES, 'UTF-8');
+        return html_entity_decode(strip_tags(CalendarDateFormatter::format($earliestDate, '%Y')), ENT_QUOTES, 'UTF-8');
     }
 
     /**
